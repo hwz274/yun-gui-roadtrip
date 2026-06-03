@@ -2,7 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a3a2a">
 <title>云贵15日自驾 · 专属路线地图</title>
 <style>
 /* ===== Reset & Base ===== */
@@ -14,6 +17,18 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 a{color:inherit;text-decoration:none}
+/* Touch optimization */
+*{-webkit-tap-highlight-color:transparent}
+input,textarea,button,select,a{-webkit-tap-highlight-color:transparent}
+/* Disable hover on touch devices to prevent sticky states */
+@media(hover:none){
+  .card:hover{transform:none;box-shadow:0 2px 16px rgba(0,0,0,.06)}
+  .card-nav-btn:hover{background:#2d5a27;transform:none}
+  .card.rest-card .card-nav-btn:hover{background:#9ca3af}
+  .floating-route-btn:hover{transform:translateX(-50%);box-shadow:0 6px 24px rgba(232,131,58,.4)}
+  .share-btn:hover{background:#fff;color:#2d5a27;transform:translateX(-50%)}
+  .day-chip:hover{border-color:#e5e7eb;color:#6b7280}
+}
 
 /* ===== Hero ===== */
 .hero{
@@ -54,7 +69,6 @@ a{color:inherit;text-decoration:none}
   overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.12);
   background:#e8e4db;
 }
-@media(max-width:768px){.map-container{height:40vh;min-height:280px}}
 #map{width:100%;height:100%}
 
 /* ===== Map Legend ===== */
@@ -264,6 +278,198 @@ a{color:inherit;text-decoration:none}
 /* Amap info window overrides */
 .amap-info-content{font-family:inherit!important;padding:4px!important}
 .amap-info-sharp{display:none}
+
+/* ===== Mobile Adaptation (iPhone-first) ===== */
+@media (max-width: 768px) {
+  /* --- Hero: compact --- */
+  .hero {
+    padding: 28px 16px 22px;
+    padding-top: calc(28px + env(safe-area-inset-top, 0px));
+  }
+  .hero-badge {
+    font-size: 11px; padding: 3px 12px; margin-bottom: 12px; letter-spacing: 1.5px;
+  }
+  .hero h1 {
+    font-size: 24px; letter-spacing: 0.5px; margin-bottom: 4px;
+  }
+  .hero-sub {
+    font-size: 13px; margin-bottom: 18px;
+  }
+  .hero-stats {
+    gap: 16px;
+  }
+  .hero-stat-val {
+    font-size: 22px;
+  }
+  .hero-stat-label {
+    font-size: 11px;
+  }
+
+  /* --- Map: fill screen, edge-to-edge --- */
+  .map-section {
+    margin: -12px 0 0;
+  }
+  .map-container {
+    height: 55dvh;
+    min-height: 340px;
+    max-height: 65dvh;
+    border-radius: 12px 12px 0 0;
+  }
+  /* Cleaner on very small screens */
+  @media (max-height: 700px) {
+    .map-container {
+      height: 50dvh;
+      min-height: 280px;
+      max-height: 55dvh;
+    }
+  }
+
+  /* --- Map Legend: tighter --- */
+  .map-legend {
+    bottom: 8px; left: 8px; gap: 8px; padding: 4px 10px;
+    font-size: 10px;
+  }
+
+  /* --- Day Selector: tighter chips --- */
+  .day-selector {
+    margin: 10px 8px 0; gap: 6px; padding-bottom: 4px;
+  }
+  .day-chip {
+    padding: 6px 13px; font-size: 12px; border-radius: 16px;
+  }
+
+  /* --- Summary Table --- */
+  .summary-section {
+    padding: 0 8px;
+  }
+  .summary-section h2 {
+    font-size: 18px; margin-bottom: 12px; padding-left: 12px;
+  }
+  .summary-table {
+    font-size: 12px;
+  }
+  .summary-table thead th {
+    padding: 8px 10px; font-size: 11px;
+  }
+  .summary-table tbody td {
+    padding: 8px 10px;
+  }
+
+  /* --- Cards: single column, compact --- */
+  .cards-section {
+    padding: 20px 12px 130px; /* extra bottom for floating buttons */
+  }
+  .cards-section h2 {
+    font-size: 18px; margin-bottom: 14px; padding-left: 12px;
+  }
+  .cards-grid {
+    grid-template-columns: 1fr; gap: 14px;
+  }
+  .card-visual {
+    height: 110px;
+  }
+  .card-visual .visual-emoji {
+    font-size: 44px;
+  }
+  .card-body {
+    padding: 14px;
+  }
+  .card-title {
+    font-size: 15px;
+  }
+  .card-stats {
+    font-size: 12px; gap: 12px; margin-bottom: 10px;
+  }
+  .card-tags {
+    margin-bottom: 10px;
+  }
+  .card-nav-btn {
+    padding: 6px 14px; font-size: 12px;
+  }
+
+  /* --- Floating Buttons: safe-area aware --- */
+  .floating-route-btn {
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 24px; font-size: 14px; border-radius: 24px;
+  }
+  .share-btn {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 18px; font-size: 12px;
+  }
+
+  /* --- Toast: safe-area aware --- */
+  .toast {
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    padding: 8px 20px; font-size: 13px;
+  }
+
+  /* --- Footer: clear floating buttons --- */
+  .footer {
+    padding-bottom: 100px; margin: 0 8px;
+  }
+
+  /* --- Amap controls: slightly smaller --- */
+  .amap-toolbar {
+    right: 8px !important; top: 8px !important;
+  }
+  .amap-scalecontrol {
+    left: 8px !important; bottom: 8px !important;
+  }
+  .amap-marker-content {
+    font-size: 11px !important;
+  }
+}
+
+/* ===== Extra small screens (iPhone SE, etc.) ===== */
+@media (max-width: 380px) {
+  .hero {
+    padding: 22px 12px 18px;
+    padding-top: calc(22px + env(safe-area-inset-top, 0px));
+  }
+  .hero h1 {
+    font-size: 21px;
+  }
+  .hero-stats {
+    gap: 10px;
+  }
+  .hero-stat-val {
+    font-size: 19px;
+  }
+  .hero-stat-label {
+    font-size: 10px;
+  }
+  .map-container {
+    height: 48dvh;
+    min-height: 260px;
+  }
+  .day-chip {
+    padding: 5px 10px; font-size: 11px;
+  }
+  .card-visual {
+    height: 95px;
+  }
+  .card-visual .visual-emoji {
+    font-size: 38px;
+  }
+  .floating-route-btn {
+    padding: 10px 20px; font-size: 13px;
+  }
+  .share-btn {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding: 7px 16px; font-size: 11px;
+  }
+}
+
+/* ===== Tablet (iPad) ===== */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .map-container {
+    height: 50vh;
+    min-height: 400px;
+  }
+  .cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 </style>
 </head>
 <body>
