@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>云贵15日自驾 · 高德导航</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f0eb;color:#333;padding:16px;padding-bottom:100px}
+.header{text-align:center;padding:24px 0 16px}
+.header h1{font-size:22px;background:linear-gradient(135deg,#e8833a,#d4462a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header p{font-size:13px;color:#999;margin-top:6px}
+.stats{display:flex;justify-content:center;gap:20px;margin:16px 0;font-size:12px;color:#888}
+.stats span{background:#fff;padding:4px 12px;border-radius:20px;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+
+.day-card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.04);display:flex;align-items:center;gap:12px;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
+.day-card:active{transform:scale(0.98);box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+
+.day-badge{flex-shrink:0;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff}
+.badge-drive{background:linear-gradient(135deg,#e8833a,#d4732a)}
+.badge-rest{background:linear-gradient(135deg,#8bb8a8,#6a9e8a)}
+.badge-round{background:linear-gradient(135deg,#7b9ec7,#5a80b0)}
+
+.day-info{flex:1;min-width:0}
+.day-title{font-size:15px;font-weight:600;margin-bottom:3px}
+.day-route{font-size:12px;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.day-arrow{flex-shrink:0;width:36px;height:36px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center}
+.day-arrow svg{width:16px;height:16px;fill:#e8833a}
+
+.note{background:#fffbe6;border:1px solid #ffe58f;border-radius:10px;padding:12px;margin-top:20px;font-size:12px;color:#8c6d00;line-height:1.6}
+.note strong{color:#d46b08}
+
+.personal-map-card{background:linear-gradient(135deg,#e8833a,#d4462a);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 4px 12px rgba(232,131,58,0.3);display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;transition:transform 0.15s,box-shadow 0.15s;-webkit-tap-highlight-color:transparent}
+.personal-map-card:active{transform:scale(0.98);box-shadow:0 2px 8px rgba(232,131,58,0.2)}
+.personal-map-icon{flex-shrink:0;width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px}
+.personal-map-info{flex:1;min-width:0}
+.personal-map-title{font-size:16px;font-weight:700}
+.personal-map-sub{font-size:12px;opacity:0.85;margin-top:2px}
+.personal-map-arrow{font-size:20px;opacity:0.8}
+
+.footer{text-align:center;padding:20px;color:#bbb;font-size:11px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🗺️ 云贵15日自驾</h1>
+  <p>点击任意一天 → 跳转高德地图导航</p>
+  <div class="stats">
+    <span>📍 17个地标</span>
+    <span>🛣️ 约5775km</span>
+    <span>⏱️ 约67h驾驶</span>
+  </div>
+</div>
+
+<!-- 专属地图入口：网页版内嵌地图 -->
+<a class="personal-map-card" href="index.html">
+  <div class="personal-map-icon">🗺️</div>
+  <div class="personal-map-info">
+    <div class="personal-map-title">📌 查看完整路线地图</div>
+    <div class="personal-map-sub">15天路线 · 交互式地图 · 点击查看</div>
+  </div>
+  <div class="personal-map-arrow">→</div>
+</a>
+<!-- 手机端：导入高德 App 专属地图 -->
+<a class="personal-map-card" href="amapuri://workInAmap/createWithToken?polymericId=mcp_b6ebf7f817724177834f22a863dfe0bf&from=MCP" style="background:linear-gradient(135deg,#2563a8,#1a5c8a);margin-top:8px">
+  <div class="personal-map-icon">📱</div>
+  <div class="personal-map-info">
+    <div class="personal-map-title">📲 导入高德 App 专属地图</div>
+    <div class="personal-map-sub">手机端点击 → 一键导入高德地图 App</div>
+  </div>
+  <div class="personal-map-arrow">→</div>
+</a>
+
+<div id="days"></div>
+
+<div class="note">
+  <strong>💡 提示：</strong>点击上方橙色卡片查看完整交互式路线地图（网页版）。蓝色卡片可在手机上直接导入高德 App 专属地图。点击每日卡片可逐段导航。
+</div>
+
+<div class="footer">扫码或在浏览器中打开此页面即可使用</div>
+
+<script>
+var LINKS = [
+  {day:"D1",title:"郑州 → 铜仁",route:"约870km · 9.5h",cls:"badge-drive",url:"https://uri.amap.com/navigation?from=113.658097,34.745795,%E9%83%91%E5%B7%9E%E7%AB%99&to=109.272565,28.493491,%E9%93%9C%E4%BB%81&mode=car&callnative=1"},
+  {day:"D2",title:"铜仁 → 昆明",route:"约820km · 9h",cls:"badge-drive",url:"https://uri.amap.com/navigation?from=109.272565,28.493491,%E9%93%9C%E4%BB%81&to=102.722277,25.015257,%E6%98%86%E6%98%8E%E7%AB%99&mode=car&callnative=1"},
+  {day:"D3",title:"昆明休整",route:"市区自由探索",cls:"badge-rest",url:"https://uri.amap.com/navigation?to=102.722277,25.015257,%E6%98%86%E6%98%8E%E7%AB%99&mode=car&callnative=1"},
+  {day:"D4",title:"昆明深度休闲",route:"滇池 · 西山 · 花市",cls:"badge-rest",url:"https://uri.amap.com/navigation?to=102.722277,25.015257,%E6%98%86%E6%98%8E%E7%AB%99&mode=car&callnative=1"},
+  {day:"D5",title:"石林 → 抚仙湖",route:"约180km · 3h",cls:"badge-drive",url:"https://uri.amap.com/navigation?from=102.722277,25.015257,%E6%98%86%E6%98%8E%E7%AB%99&to=102.915125,24.510718,%E6%8A%9A%E4%BB%99%E6%B9%96%E5%85%AC%E5%9B%AD&mode=car&callnative=1&via=102.755581,24.955125"},
+  {day:"D6",title:"抚仙湖 → 大理",route:"约420km · 5h",cls:"badge-drive",url:"https://uri.amap.com/navigation?from=102.915125,24.510718,%E6%8A%9A%E4%BB%99%E6%B9%96%E5%85%AC%E5%9B%AD&to=100.266116,25.643582,%E5%A4%A7%E7%90%86%E6%B4%B1%E6%B5%B7&mode=car&callnative=1"},
+  {day:"D7",title:"大理 ⇄ 巍山",route:"约150km · 3h往返",cls:"badge-round",url:"https://uri.amap.com/navigation?from=100.266116,25.643582,%E5%A4%A7%E7%90%86%E6%B4%B1%E6%B5%B7&to=100.266116,25.643582,%E5%A4%A7%E7%90%86%E6%B4%B1%E6%B5%B7&mode=car&callnative=1&via=100.306867,25.224992"},
+  {day:"D8",title:"大理 → 虎跳峡 → 丽江",route:"约280km · 4.5h",cls:"badge-drive",url:"https://uri.amap.com/navigation?from=100.266116,25.643582,%E5%A4%A7%E7%90%86%E6%B4%B1%E6%B5%B7&to=100.205014,26.925114,%E4%B8%BD%E6%B1%9F%E6%9D%9F%E6%B2%B3%E5%8F%A4%E9%95%87-%E5%87%89%E4%BA%AD&mode=car&callnative=1&via=100.153928,27.239367"},
+  {day:"D9",title:"玉龙雪山 + 蓝月谷",route:"约60km · 1.5h往返",cls:"badge-round",url:"https://uri.amap.com/navigation?from=100.205014,26.925114,%E4%B8%BD%E6%B1%9F%E6%9D%9F%E6%B2%B3%E5%8F%A4%E9%95%87-%E5%87%89%E4%BA%AD&to=100.205014,26.925114,%E4%B8%BD%E6%B1%9F%E6%9D%9F%E6%B2%B3%E5%8F%A4%E9%95%87-%E5%87%89%E4%BA%AD&mode=car&callnative=1&via=100.179253,27.096143"},
+  {day:"D10",title:"丽江 → 昆明",route:"约520km · 6h",cls:"badge-drive",url:"https://uri.amap.com/navigation?from=100.205014,26.925114,%E4%B8%BD%E6%B1%9F%E6%9D%9F%E6%B2%B3%E5%8F%A4%E9%95%87-%E5%87%89%E4%BA%AD&to=102.722277,25.015257,%E6%98%86%E6%98%8E%E7%AB%99&mode=car&callnative=1"},
+  {day:"D11",title:"昆明 → 兴义万峰林",route:"约310km · 4h",cls:"badge-drive",url:"https://uri.amap.com/navigation?from=102.722277,25.015257,%E6%98%86%E6%98%8E%E7%AB%99&to=104.924648,25.00961,%E4%B8%87%E5%B3%B0%E6%9E%97%E6%99%AF%E5%8C%BA&mode=car&callnative=1"},
+  {day:"D12",title:"兴义 → 马岭河 → 黄果树 → 安顺",route:"约280km · 4h",cls:"badge-drive",url:"https://uri.amap.com/navigation?from=104.924648,25.00961,%E4%B8%87%E5%B3%B0%E6%9E%97%E6%99%AF%E5%8C%BA&to=105.9476,26.253103,%E5%AE%89%E9%A1%BA&mode=car&callnative=1&via=104.966064,25.125292;105.669102,25.989377"},
+  {day:"D13",title:"安顺 → 织金洞 → 贵阳",route:"约200km · 3h",cls:"badge-drive",url:"https://uri.amap.com/navigation?from=105.9476,26.253103,%E5%AE%89%E9%A1%BA&to=106.702433,26.55657,%E8%B4%B5%E9%98%B3%E7%AB%99&mode=car&callnative=1&via=105.915945,26.779805"},
+  {day:"D14",title:"贵阳 → 荔波 → 铜仁",route:"约520km · 6h",cls:"badge-drive",url:"https://uri.amap.com/navigation?from=106.702433,26.55657,%E8%B4%B5%E9%98%B3%E7%AB%99&to=109.272565,28.493491,%E9%93%9C%E4%BB%81&mode=car&callnative=1&via=107.705723,25.252959"},
+  {day:"D15",title:"铜仁 → 郑州",route:"约870km · 9.5h",cls:"badge-drive",url:"https://uri.amap.com/navigation?from=109.272565,28.493491,%E9%93%9C%E4%BB%81&to=113.658097,34.745795,%E9%83%91%E5%B7%9E%E7%AB%99&mode=car&callnative=1"}
+];
+
+var html = '';
+LINKS.forEach(function(l) {
+  html += '<a class="day-card" href="' + l.url + '">';
+  html += '<div class="day-badge ' + l.cls + '">' + l.day + '</div>';
+  html += '<div class="day-info"><div class="day-title">' + l.title + '</div>';
+  html += '<div class="day-route">' + l.route + '</div></div>';
+  html += '<div class="day-arrow"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></div>';
+  html += '</a>';
+});
+document.getElementById('days').innerHTML = html;
+</script>
+</body>
+</html>

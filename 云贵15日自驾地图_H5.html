@@ -45,6 +45,31 @@ a{color:inherit;text-decoration:none}
 .hero-stat-val{font-size:28px;font-weight:700;color:#fff}
 .hero-stat-label{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px}
 
+/* ===== Mobile Access Bar ===== */
+.mobile-access-bar{
+  position:relative;z-index:100;
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;background:#1a1a2e;color:#fff;
+  font-size:12px;justify-content:center;
+}
+.mobile-access-bar strong{color:#e8833a;font-weight:600;margin:0 2px}
+.access-icon{font-size:14px}
+.access-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.access-qr{cursor:pointer;font-size:16px;padding:2px 4px;border-radius:4px;background:rgba(255,255,255,.1);border:none;color:#fff}
+.access-close{cursor:pointer;background:none;border:none;color:rgba(255,255,255,.5);font-size:16px;padding:2px 6px;margin-left:auto}
+.access-qr-popup{
+  display:none;position:absolute;top:100%;right:50px;
+  background:#fff;border-radius:12px;padding:12px;text-align:center;
+  box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:101;
+}
+.access-qr-popup.show{display:block}
+.access-qr-popup img{width:140px;height:140px}
+.access-qr-popup p{color:#666;font-size:11px;margin-top:6px}
+@media(max-width:480px){
+  .access-text{font-size:10px}
+  .access-text strong{font-size:10px}
+}
+
 /* ===== Map Section ===== */
 .map-section{
   position:relative;margin:-20px 16px 0;z-index:2;
@@ -218,6 +243,18 @@ a{color:inherit;text-decoration:none}
 </head>
 <body>
 
+<!-- ===== Mobile Access Info Bar ===== -->
+<div class="mobile-access-bar" id="mobileAccessBar">
+  <span class="access-icon">📱</span>
+  <span class="access-text">手机访问: <strong>http://192.168.1.203:8888/nav.html</strong></span>
+  <span class="access-qr" id="accessQrToggle" title="显示二维码">🔍</span>
+  <button class="access-close" id="accessClose">✕</button>
+  <div class="access-qr-popup" id="accessQrPopup">
+    <img src="qrcodes/00_nav_page.png" alt="扫码访问">
+    <p>扫一扫打开导航页</p>
+  </div>
+</div>
+
 <!-- ===== Hero ===== -->
 <header class="hero">
   <div class="hero-badge">🚗 高德专属路线地图</div>
@@ -268,6 +305,27 @@ a{color:inherit;text-decoration:none}
 <button class="floating-route-btn" id="fullRouteBtn" title="在高德地图 App 中查看完整路线">
   <span class="btn-icon">🗺️</span> 在 Amap 中查看完整路线
 </button>
+
+<!-- ===== Access Bar JS ===== -->
+<script>
+(function() {
+  var bar = document.getElementById('mobileAccessBar');
+  var closeBtn = document.getElementById('accessClose');
+  var qrToggle = document.getElementById('accessQrToggle');
+  var qrPopup = document.getElementById('accessQrPopup');
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function() { bar.style.display = 'none'; });
+  }
+  if (qrToggle && qrPopup) {
+    qrToggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      qrPopup.classList.toggle('show');
+    });
+    document.addEventListener('click', function() { qrPopup.classList.remove('show'); });
+  }
+})();
+</script>
 
 <!-- ===== Amap JS API v2.0 ===== -->
 <script>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云贵15日自驾 · 每日导航</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#1a1a2e;color:#eee;padding:16px;padding-bottom:40px}
+.header{text-align:center;padding:24px 0}
+.header h1{font-size:22px;background:linear-gradient(135deg,#e8833a,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header p{font-size:13px;color:#888;margin-top:6px}
+.day-list{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.day-card{display:block;background:#16213e;border-radius:14px;padding:16px;text-decoration:none;color:#fff;border-left:4px solid #e8833a;transition:all 0.15s}
+.day-card:active{background:#1e2d50;transform:scale(0.98)}
+.day-card.rest{border-left-color:#888}
+.day-num{font-size:17px;font-weight:800;color:#e8833a}
+.day-card.rest .day-num{color:#888}
+.day-route{font-size:15px;font-weight:600;margin-top:3px}
+.day-info{font-size:12px;color:#798;margin-top:4px}
+.note{background:#0f3460;border-radius:12px;padding:14px;margin-top:24px;font-size:13px;color:#aabbcc;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>云贵15日自驾</h1>
+  <p>点击每天卡片 → 自动跳转高德地图导航</p>
+</div>
+<div class="day-list">
+  <a class="day-card" href="https://uri.amap.com/route?from=113.625351,34.746303,郑州&to=109.189528,27.731555,铜仁&mode=car&callnative=1">
+    <div class="day-num">D1</div>
+    <div class="day-route">郑州 → 铜仁</div>
+    <div class="day-info">1102km · 11.9h · G55+G56</div>
+  </a>
+  <a class="day-card" href="https://uri.amap.com/route?from=109.189528,27.731555,铜仁&to=102.833669,24.88149,昆明&mode=car&callnative=1">
+    <div class="day-num">D2</div>
+    <div class="day-route">铜仁 → 昆明</div>
+    <div class="day-info">839km · 9.6h · G56+G60</div>
+  </a>
+  <a class="day-card class="rest"" href="https://uri.amap.com/navigation?to=102.833669,24.88149,昆明&mode=car&callnative=1">
+    <div class="day-num">D3</div>
+    <div class="day-route">昆明休整</div>
+    <div class="day-info">补给 · 自由探索</div>
+  </a>
+  <a class="day-card class="rest"" href="https://uri.amap.com/navigation?to=102.833669,24.88149,昆明&mode=car&callnative=1">
+    <div class="day-num">D4</div>
+    <div class="day-route">昆明深度休闲</div>
+    <div class="day-info">滇池 · 西山 · 斗南花市</div>
+  </a>
+  <a class="day-card" href="https://uri.amap.com/route?from=102.833669,24.88149,昆明&to=102.901402,24.603284,抚仙湖&via=103.325701,24.812964&mode=car&callnative=1">
+    <div class="day-num">D5</div>
+    <div class="day-route">石林 → 抚仙湖</div>
+    <div class="day-info">152km · 2.4h · G78</div>
+  </a>
+  <a class="day-card" href="https://uri.amap.com/route?from=102.901402,24.603284,抚仙湖&to=100.266116,25.643582,大理洱海&mode=car&callnative=1">
+    <div class="day-num">D6</div>
+    <div class="day-route">抚仙湖 → 大理</div>
+    <div class="day-info">380km · 4.5h · G56</div>
+  </a>
+  <a class="day-card" href="https://uri.amap.com/route?from=100.266116,25.643582,大理洱海&to=100.306977,25.227065,巍山古城&mode=car&callnative=1">
+    <div class="day-num">D7</div>
+    <div class="day-route">大理 ⇄ 巍山古城</div>
+    <div class="day-info">118km往返 · 1.8h · 吃在巍山</div>
+  </a>
+  <a class="day-card" href="https://uri.amap.com/route?from=100.266116,25.643582,大理洱海&to=100.225936,26.855165,丽江束河古镇&via=100.050531,27.189198&mode=car&callnative=1">
+    <div class="day-num">D8</div>
+    <div class="day-route">大理 → 虎跳峡 → 丽江</div>
+    <div class="day-info">295km · 3.8h · 金沙江峡谷</div>
+  </a>
+  <a class="day-card" href="https://uri.amap.com/route?from=100.225936,26.855165,丽江束河古镇&to=100.179253,27.096143,玉龙雪山&mode=car&callnative=1">
+    <div class="day-num">D9</div>
+    <div class="day-route">玉龙雪山 + 蓝月谷</div>
+    <div class="day-info">35km · 1h · 海拔4506m</div>
+  </a>
+  <a class="day-card" href="https://uri.amap.com/route?from=100.225936,26.855165,丽江束河古镇&to=102.833669,24.88149,昆明&mode=car&callnative=1">
+    <div class="day-num">D10</div>
+    <div class="day-route">丽江 → 昆明</div>
+    <div class="day-info">480km · 5.5h · 丽上高速</div>
+  </a>
+  <a class="day-card" href="https://uri.amap.com/route?from=102.833669,24.88149,昆明&to=104.920219,25.000723,兴义万峰林&mode=car&callnative=1">
+    <div class="day-num">D11</div>
+    <div class="day-route">昆明 → 兴义万峰林</div>
+    <div class="day-info">293km · 3.7h · G78</div>
+  </a>
+  <a class="day-card" href="https://uri.amap.com/route?from=104.920219,25.000723,兴义万峰林&to=105.9476,26.253103,安顺&via=104.992854,25.105025;105.682368,26.010005&mode=car&callnative=1">
+    <div class="day-num">D12</div>
+    <div class="day-route">兴义→马岭河→黄果树→安顺</div>
+    <div class="day-info">249km · 3.8h</div>
+  </a>
+  <a class="day-card" href="https://uri.amap.com/route?from=105.9476,26.253103,安顺&to=106.628201,26.646694,贵阳&via=105.88832,26.768294&mode=car&callnative=1">
+    <div class="day-num">D13</div>
+    <div class="day-route">安顺 → 织金洞 → 贵阳</div>
+    <div class="day-info">214km · 2.9h · 溶洞之王</div>
+  </a>
+  <a class="day-card" href="https://uri.amap.com/route?from=106.628201,26.646694,贵阳&to=109.189528,27.731555,铜仁&via=107.676982,25.417134&mode=car&callnative=1">
+    <div class="day-num">D14</div>
+    <div class="day-route">贵阳 → 荔波 → 铜仁</div>
+    <div class="day-info">621km · 8.5h · 地球绿宝石</div>
+  </a>
+  <a class="day-card" href="https://uri.amap.com/route?from=109.189528,27.731555,铜仁&to=113.625351,34.746303,郑州&mode=car&callnative=1">
+    <div class="day-num">D15</div>
+    <div class="day-route">铜仁 → 郑州</div>
+    <div class="day-info">1106km · 11.7h · G59</div>
+  </a>
+</div>
+<div class="note">
+  💡 点击卡片自动跳转高德地图 App 进行导航<br>
+  未安装高德地图将打开网页版<br>
+  建议先用浏览器打开此页面，再逐天点击导航
+</div>
+</body>
+</html>

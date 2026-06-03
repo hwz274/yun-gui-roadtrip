@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>云贵15日自驾 · 每日导航二维码</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f0eb;color:#333;padding:16px}
+.header{text-align:center;padding:20px 0}
+.header h1{font-size:20px;margin-bottom:4px}
+.header p{font-size:13px;color:#999}
+
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.qr-card{background:#fff;border-radius:14px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.qr-card img{width:100%;max-width:180px;height:auto;display:block;margin:0 auto 8px}
+.qr-day{font-size:13px;font-weight:700;color:#e8833a;margin-bottom:2px}
+.qr-title{font-size:11px;color:#666}
+.qr-note{font-size:10px;color:#bbb;margin-top:4px}
+
+.first-card{background:linear-gradient(135deg,#fff7ed,#fff3e0);border:2px solid #e8833a}
+.first-card .qr-day{font-size:15px}
+
+.note{background:#fffbe6;border:1px solid #ffe58f;border-radius:10px;padding:12px;margin-top:20px;font-size:12px;color:#8c6d00;line-height:1.6;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📱 每日导航二维码</h1>
+  <p>扫描二维码 → 直接跳转高德地图导航</p>
+</div>
+
+<div class="qr-grid">
+  <!-- 专属地图卡片 -->
+  <div class="qr-card first-card" style="border-color:#e8833a;background:linear-gradient(135deg,#fff7ed,#ffebee)">
+    <a href="index.html" target="_blank">
+      <img src="qrcodes/16_personal_map.png" alt="路线地图">
+    </a>
+    <div class="qr-day">🗺️ 交互式路线地图</div>
+    <div class="qr-title">15天完整路线 · 网页版查看</div>
+    <div class="qr-note">点击查看内嵌高德地图</div>
+  </div>
+  <div class="qr-card first-card" style="border-color:#2563a8;background:linear-gradient(135deg,#eff6ff,#e0f0ff)">
+    <a href="amapuri://workInAmap/createWithToken?polymericId=mcp_b6ebf7f817724177834f22a863dfe0bf&from=MCP" target="_blank">
+      <img src="qrcodes/17_personal_map_app.png" alt="高德App专属地图">
+    </a>
+    <div class="qr-day">📱 导入高德 App</div>
+    <div class="qr-title">专属地图 · 一键导入</div>
+    <div class="qr-note">手机扫码导入高德</div>
+  </div>
+  <div class="qr-card first-card">
+    <img src="qrcodes/00_nav_page.png" alt="导航页面">
+    <div class="qr-day">📋 全部行程</div>
+    <div class="qr-title">打开导航汇总页</div>
+  </div>
+  <div class="qr-card"><img src="qrcodes/01_D1.png" alt="D1"><div class="qr-day">D1</div><div class="qr-title">郑州 → 铜仁</div><div class="qr-note">约870km · 9.5h</div></div>
+  <div class="qr-card"><img src="qrcodes/02_D2.png" alt="D2"><div class="qr-day">D2</div><div class="qr-title">铜仁 → 昆明</div><div class="qr-note">约820km · 9h</div></div>
+  <div class="qr-card"><img src="qrcodes/03_D3.png" alt="D3"><div class="qr-day">D3</div><div class="qr-title">昆明休整</div><div class="qr-note">市区自由探索</div></div>
+  <div class="qr-card"><img src="qrcodes/04_D4.png" alt="D4"><div class="qr-day">D4</div><div class="qr-title">昆明深度休闲</div><div class="qr-note">滇池 · 西山</div></div>
+  <div class="qr-card"><img src="qrcodes/05_D5.png" alt="D5"><div class="qr-day">D5</div><div class="qr-title">石林 → 抚仙湖</div><div class="qr-note">约180km · 3h</div></div>
+  <div class="qr-card"><img src="qrcodes/06_D6.png" alt="D6"><div class="qr-day">D6</div><div class="qr-title">抚仙湖 → 大理</div><div class="qr-note">约420km · 5h</div></div>
+  <div class="qr-card"><img src="qrcodes/07_D7.png" alt="D7"><div class="qr-day">D7</div><div class="qr-title">大理 ⇄ 巍山</div><div class="qr-note">约150km往返</div></div>
+  <div class="qr-card"><img src="qrcodes/08_D8.png" alt="D8"><div class="qr-day">D8</div><div class="qr-title">大理 → 虎跳峡 → 丽江</div><div class="qr-note">约280km · 4.5h</div></div>
+  <div class="qr-card"><img src="qrcodes/09_D9.png" alt="D9"><div class="qr-day">D9</div><div class="qr-title">玉龙雪山 + 蓝月谷</div><div class="qr-note">约60km往返</div></div>
+  <div class="qr-card"><img src="qrcodes/10_D10.png" alt="D10"><div class="qr-day">D10</div><div class="qr-title">丽江 → 昆明</div><div class="qr-note">约520km · 6h</div></div>
+  <div class="qr-card"><img src="qrcodes/11_D11.png" alt="D11"><div class="qr-day">D11</div><div class="qr-title">昆明 → 兴义万峰林</div><div class="qr-note">约310km · 4h</div></div>
+  <div class="qr-card"><img src="qrcodes/12_D12.png" alt="D12"><div class="qr-day">D12</div><div class="qr-title">兴义→马岭河→黄果树→安顺</div><div class="qr-note">约280km · 4h</div></div>
+  <div class="qr-card"><img src="qrcodes/13_D13.png" alt="D13"><div class="qr-day">D13</div><div class="qr-title">安顺 → 织金洞 → 贵阳</div><div class="qr-note">约200km · 3h</div></div>
+  <div class="qr-card"><img src="qrcodes/14_D14.png" alt="D14"><div class="qr-day">D14</div><div class="qr-title">贵阳 → 荔波 → 铜仁</div><div class="qr-note">约520km · 6h</div></div>
+  <div class="qr-card"><img src="qrcodes/15_D15.png" alt="D15"><div class="qr-day">D15</div><div class="qr-title">铜仁 → 郑州</div><div class="qr-note">约870km · 9.5h</div></div>
+</div>
+
+<div class="note">
+  <strong>💡 使用方法：</strong>用手机相机或微信扫描二维码，自动跳转高德地图 App 导航。<br>
+  在高德 App 中可「收藏路线」形成专属地图。
+</div>
+
+</body>
+</html>

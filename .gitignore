@@ -1,0 +1,31 @@
+# OS
+.DS_Store
+
+# Claude
+.claude/
+
+# Python scripts (not needed for web)
+*.py
+*.pyc
+__pycache__/
+
+# Test files
+test
+test_limits.py
+personal_map_link.txt
+personal_map_link_debug.txt
+
+# Screenshots
+*.png
+
+# Non-web documents
+*.docx
+# Keep only map-related .md files
+E64.*.md
+E76.*.md
+河南投资*.md
+每次就差一点.md
+秦淮数据*.md
+
+# MCP config
+.mcp.json

@@ -83,6 +83,56 @@ a{color:inherit;text-decoration:none}
 .day-chip.active{background:#2d5a27;color:#fff;border-color:#2d5a27}
 .day-chip.rest-day{border-style:dashed}
 
+/* ===== Summary Table ===== */
+.summary-section{
+  max-width:1200px;margin:0 auto;padding:0 16px;
+}
+.summary-section h2{
+  font-size:22px;font-weight:700;margin-bottom:16px;color:#1a1a2e;
+  position:relative;padding-left:16px;
+}
+.summary-section h2::before{
+  content:'';position:absolute;left:0;top:4px;bottom:4px;
+  width:4px;border-radius:2px;background:linear-gradient(180deg,#e8833a,#3a7bd5);
+}
+.summary-table-wrapper{
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,.06);
+  background:#fff;margin-bottom:8px;
+}
+.summary-table{
+  width:100%;border-collapse:collapse;font-size:13px;min-width:600px;
+}
+.summary-table thead th{
+  background:#faf8f3;padding:12px 14px;text-align:left;font-weight:700;
+  font-size:12px;color:#6b7280;letter-spacing:.5px;text-transform:uppercase;
+  border-bottom:1px solid #e5e7eb;position:sticky;top:0;white-space:nowrap;
+}
+.summary-table thead th:first-child{border-radius:14px 0 0 0}
+.summary-table thead th:last-child{border-radius:0 14px 0 0}
+.summary-table tbody td{
+  padding:10px 14px;border-bottom:1px solid #f3f4f6;vertical-align:middle;
+}
+.summary-table tbody tr:last-child td{border-bottom:none}
+.summary-table tbody tr:hover{background:#fdfaf5}
+.summary-table .day-cell{font-weight:700;white-space:nowrap}
+.summary-table .day-badge-sm{
+  display:inline-block;padding:2px 8px;border-radius:10px;
+  font-size:12px;font-weight:700;color:#fff;min-width:32px;text-align:center;
+}
+.summary-table .day-badge-sm.drive{background:#e8833a}
+.summary-table .day-badge-sm.rest{background:#9ca3af}
+.summary-table .day-badge-sm.nature{background:#3a7bd5}
+.summary-table .route-cell{font-weight:600;color:#1a1a2e;white-space:nowrap}
+.summary-table .route-cell .route-sub{font-weight:400;font-size:11px;color:#9ca3af;display:block}
+.summary-table .plan-cell{color:#4b5563;line-height:1.5;font-size:12px}
+.summary-table .plan-cell .highlight{color:#e8833a;font-weight:500}
+.summary-table .stat-badge{
+  display:inline-block;padding:1px 6px;border-radius:8px;
+  font-size:11px;background:#f3f4f6;color:#6b7280;margin-right:4px;white-space:nowrap;
+}
+.summary-table .stat-badge.drive-stat{background:#fff7ed;color:#e8833a}
+
 /* ===== Cards Grid ===== */
 .cards-section{
   max-width:1200px;margin:0 auto;padding:24px 16px 100px;
@@ -246,6 +296,23 @@ a{color:inherit;text-decoration:none}
   </div>
 </section>
 
+<!-- ===== Summary Table ===== -->
+<section class="summary-section">
+  <h2>📊 行程总览</h2>
+  <div class="summary-table-wrapper">
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th style="width:70px">天数</th>
+          <th style="width:160px">行程</th>
+          <th>计划内容</th>
+        </tr>
+      </thead>
+      <tbody id="summaryTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
 <!-- ===== Day Selector ===== -->
 <nav class="day-selector" id="daySelector"></nav>
 
@@ -271,15 +338,32 @@ a{color:inherit;text-decoration:none}
 
 <!-- ===== Amap JS API v2.0 ===== -->
 <script>
-// Load Amap JS API dynamically
+// Load Amap JS API v2.0
 window._AMapSecurityConfig = { securityJsCode: '' };
 
 (function() {
   var script = document.createElement('script');
-  script.src = 'https://webapi.amap.com/maps?v=2.0&key=a3a8ea6641a672b12a8a47e0b1bd187e&callback=onAmapReady';
+  script.src = 'https://webapi.amap.com/maps?v=2.0&key=a3a8ea6641a672b12a8a47e0b1bd187e';
   script.async = true;
+  script.onload = function() {
+    // v2.0 loaded, wait for AMap to be ready then init
+    var checkReady = setInterval(function() {
+      if (window.AMap && window.AMap.Map) {
+        clearInterval(checkReady);
+        onAmapReady();
+      }
+    }, 50);
+    // Timeout after 10s - fallback to Leaflet
+    setTimeout(function() {
+      clearInterval(checkReady);
+      if (!window.AMap || !window.AMap.Map) {
+        console.warn('Amap JS API timeout, falling back to Leaflet...');
+        showToast('Amap 初始化超时，使用备用地图...');
+        loadLeafletFallback();
+      }
+    }, 10000);
+  };
   script.onerror = function() {
-    // Fallback: if Amap JS API fails, try loading Leaflet
     console.warn('Amap JS API failed to load, falling back to Leaflet...');
     showToast('Amap 加载失败，使用备用地图...');
     loadLeafletFallback();
@@ -330,15 +414,52 @@ var DAYS = [
   { day:15, title:'铜仁 → 郑州',       sub:'归程',       pts:[1,0],        km:1106, time:'11.7h', type:'drive',   emoji:'🏠', visType:'drive',   tags:['G59呼北高速','张家界','宜都长江大桥','隧道60+'], note:'与D1路线不同！走张家界方向' }
 ];
 
+// Precompute: which days visit each location
+var LOC_DAYS = {};
+LOCATIONS.forEach(function(loc, idx) {
+  var days = [];
+  DAYS.forEach(function(day) {
+    if (day.pts.indexOf(idx) !== -1) days.push('D' + day.day);
+  });
+  LOC_DAYS[idx] = days;
+});
+
 // ===== Amap URI Helpers =====
+// Detect if running on mobile device
+function isMobileDevice() {
+  return /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
+}
+
 function amapNavigate(lng, lat, name) {
-  return 'https://uri.amap.com/navigation?to=' + lng + ',' + lat + ',' + encodeURIComponent(name) + '&mode=car&callnative=1';
+  // Mobile: try to open Amap app; Desktop: open web direction page
+  if (isMobileDevice()) {
+    return 'https://uri.amap.com/navigation?to=' + lng + ',' + lat + ',' + encodeURIComponent(name) + '&mode=car&callnative=1';
+  }
+  // Desktop: direct ditu.amap.com URL - shows route to destination
+  return 'https://ditu.amap.com/dir?type=car&to%5Blnglat%5D=' + lng + ',' + lat + '&to%5Bname%5D=' + encodeURIComponent(name);
 }
 function amapRoute(fromLng, fromLat, fromName, toLng, toLat, toName, viaPts) {
-  var url = 'https://uri.amap.com/route?from=' + fromLng + ',' + fromLat + ',' + encodeURIComponent(fromName) +
-            '&to=' + toLng + ',' + toLat + ',' + encodeURIComponent(toName) + '&mode=car&callnative=1';
+  if (isMobileDevice()) {
+    // Mobile: use uri.amap.com/navigation (NOT /route - /route loses parameters on redirect)
+    var url = 'https://uri.amap.com/navigation?from=' + fromLng + ',' + fromLat + ',' + encodeURIComponent(fromName) +
+              '&to=' + toLng + ',' + toLat + ',' + encodeURIComponent(toName) + '&mode=car&callnative=1';
+    // On mobile, only pass first via point (multiple via points don't survive the redirect)
+    if (viaPts && viaPts.length > 0) {
+      url += '&via=' + viaPts[0].lng + ',' + viaPts[0].lat;
+    }
+    return url;
+  }
+  // Desktop: construct ditu.amap.com/dir URL directly (skips the broken /route redirect)
+  var url = 'https://ditu.amap.com/dir?type=car' +
+            '&from%5Blnglat%5D=' + fromLng + ',' + fromLat +
+            '&from%5Bname%5D=' + encodeURIComponent(fromName) +
+            '&to%5Blnglat%5D=' + toLng + ',' + toLat +
+            '&to%5Bname%5D=' + encodeURIComponent(toName);
   if (viaPts && viaPts.length > 0) {
-    url += '&via=' + viaPts.map(function(p) { return p.lng + ',' + p.lat; }).join(';');
+    for (var i = 0; i < viaPts.length; i++) {
+      url += '&via%5B' + i + '%5D%5Blnglat%5D=' + viaPts[i].lng + ',' + viaPts[i].lat +
+             '&via%5B' + i + '%5D%5Bname%5D=' + encodeURIComponent(viaPts[i].name);
+    }
   }
   return url;
 }
@@ -351,7 +472,6 @@ function initAmap() {
     center: [104.5, 27.5],
     zoom: 7,
     resizeEnable: true,
-    showBuildingBlock: true,
     mapStyle: 'amap://styles/light'
   });
 
@@ -423,26 +543,30 @@ function addMarkers() {
     added[idx] = true;
 
     // Determine marker style
+    var daysForLoc = LOC_DAYS[idx] || [];
+    var daysStr = daysForLoc.length > 0 ? daysForLoc.join('/') : '';
     var bgColor, size, label;
     if (loc.cls === 'start') {
       bgColor = '#e8833a';
-      size = 36;
+      size = 42;
       label = '🏠';
     } else if (loc.cls === 'city') {
       bgColor = '#4a7c59';
-      size = 30;
-      label = String(idx + 1);
+      size = 36;
+      // Always use first visit day in D+N format for consistency
+      label = daysForLoc.length > 0 ? daysForLoc[0] : String(idx + 1);
     } else {
       bgColor = '#3a7bd5';
-      size = 30;
-      label = String(idx + 1);
+      size = 36;
+      label = daysForLoc.length > 0 ? daysForLoc[0] : String(idx + 1);
     }
 
     // Create custom marker using HTML
+    var fontSize = loc.cls === 'start' ? '18px' : '13px';
     var markerContent = document.createElement('div');
     markerContent.style.cssText =
       'width:' + size + 'px;height:' + size + 'px;border-radius:50%;' +
-      'background:' + bgColor + ';color:#fff;font-size:' + (size === 36 ? '16px' : '12px') + ';' +
+      'background:' + bgColor + ';color:#fff;font-size:' + fontSize + ';' +
       'font-weight:700;display:flex;align-items:center;justify-content:center;' +
       'border:2px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.3);' +
       'cursor:pointer;transition:transform .2s;';
@@ -463,10 +587,12 @@ function addMarkers() {
       zIndex: 100
     });
 
-    // Popup content
+    // Popup content with day info
     var navUrl = amapNavigate(loc.lng, loc.lat, loc.name);
-    var popupHtml = '<div style="padding:8px 12px;min-width:160px;font-family:-apple-system,PingFang SC,sans-serif">' +
-      '<strong style="font-size:14px;color:#2d5a27">' + loc.emoji + ' ' + loc.name + '</strong><br>' +
+    var daysStr = LOC_DAYS[idx] ? LOC_DAYS[idx].join(' · ') : '';
+    var popupHtml = '<div style="padding:10px 14px;min-width:180px;font-family:-apple-system,PingFang SC,sans-serif">' +
+      '<strong style="font-size:14px;color:#2d5a27">' + loc.emoji + ' ' + loc.name + '</strong>' +
+      (daysStr ? '<span style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:#e8833a;color:#fff;font-size:10px;font-weight:600">' + daysStr + '</span>' : '') + '<br>' +
       '<span style="color:#6b7280;font-size:12px">' + loc.desc + '</span><br>' +
       '<span style="color:#9ca3af;font-size:10px">📍 ' + loc.lng.toFixed(4) + ', ' + loc.lat.toFixed(4) + '</span><br>' +
       '<a href="' + navUrl + '" target="_blank" style="display:inline-block;margin-top:6px;padding:4px 12px;' +
@@ -556,6 +682,53 @@ function buildDaySelector() {
   });
 }
 
+function buildSummaryTable() {
+  var tbody = document.getElementById('summaryTableBody');
+  var rows = '';
+  DAYS.forEach(function(day) {
+    // Route description
+    var routeHtml;
+    if (day.type === 'rest') {
+      routeHtml = '<span class="route-sub">📍 ' + LOCATIONS[day.pts[0]].emoji + ' ' + LOCATIONS[day.pts[0]].name + '</span>';
+    } else if (day.type === 'nature') {
+      var ptsNames = day.pts.map(function(i) { return LOCATIONS[i].emoji + LOCATIONS[i].name; }).join(' → ');
+      routeHtml = '<span class="route-sub">' + ptsNames + '</span>';
+    } else {
+      var from = LOCATIONS[day.pts[0]];
+      var to = LOCATIONS[day.pts[day.pts.length - 1]];
+      routeHtml = '<span class="route-sub">📍 ' + from.emoji + from.name + ' → ' + to.emoji + to.name + '</span>';
+    }
+
+    // Plan content: combine tags and notes
+    var planParts = [];
+    if (day.km > 0) {
+      planParts.push('<span class="stat-badge drive-stat">📏 ' + day.km + 'km</span>');
+      if (day.time && day.time !== '-') {
+        planParts.push('<span class="stat-badge">⏱ ' + day.time + '</span>');
+      }
+    }
+    if (day.tags && day.tags.length > 0) {
+      // Show first 3 tags
+      day.tags.slice(0, 3).forEach(function(t) {
+        planParts.push('<span class="stat-badge">' + t + '</span>');
+      });
+      if (day.tags.length > 3) {
+        planParts.push('<span class="stat-badge">+' + (day.tags.length - 3) + '</span>');
+      }
+    }
+    if (day.note) {
+      planParts.push(' <span class="highlight">💡 ' + day.note + '</span>');
+    }
+
+    rows += '<tr>' +
+      '<td class="day-cell"><span class="day-badge-sm ' + day.type + '">D' + day.day + '</span></td>' +
+      '<td class="route-cell">' + day.title + routeHtml + '</td>' +
+      '<td class="plan-cell">' + planParts.join('') + '</td>' +
+      '</tr>';
+  });
+  tbody.innerHTML = rows;
+}
+
 function buildCards() {
   var grid = document.getElementById('cardsGrid');
   DAYS.forEach(function(day, i) {
@@ -616,28 +789,37 @@ function buildCards() {
 // ===== Full Route Button =====
 function setupFullRouteBtn() {
   document.getElementById('fullRouteBtn').addEventListener('click', function() {
-    // Gather unique waypoints
-    var uniquePts = [];
-    var seen = {};
-    ROUTE_SEQ.forEach(function(idx) {
-      if (!seen[idx]) { seen[idx] = true; uniquePts.push(LOCATIONS[idx]); }
-    });
-
-    var from = uniquePts[0];
-    var to = uniquePts[uniquePts.length - 1];
-    // Select key waypoints (max ~15 for URI limits)
-    var keyIndices = [2, 3, 4, 5, 7, 8, 9, 10, 12, 14, 15, 16];
-    var via = [];
-    for (var i = 0; i < keyIndices.length; i++) {
-      var idx = keyIndices[i];
-      for (var j = 0; j < uniquePts.length; j++) {
-        if (uniquePts[j].id === idx) { via.push(uniquePts[j]); break; }
-      }
-    }
-    var url = amapRoute(from.lng, from.lat, from.name, to.lng, to.lat, to.name, via);
+    // Try amapuri:// deep link first (opens Amap app with personal map)
+    var personalMapUrl = 'amapuri://workInAmap/createWithToken?polymericId=mcp_b6ebf7f817724177834f22a863dfe0bf&from=MCP';
+    var webFallbackUrl = 'https://uri.amap.com/workInAmap/createWithToken?polymericId=mcp_b6ebf7f817724177834f22a863dfe0bf&from=MCP';
 
     showToast('正在跳转高德地图 App...');
-    setTimeout(function() { window.open(url, '_blank'); }, 300);
+
+    // Try amapuri:// first (mobile), then fallback to web
+    if (isMobileDevice()) {
+      window.location.href = personalMapUrl;
+      // Fallback if app not installed
+      setTimeout(function() { window.open(webFallbackUrl, '_blank'); }, 1500);
+    } else {
+      // Desktop: generate route URL with waypoints
+      var uniquePts = [];
+      var seen = {};
+      ROUTE_SEQ.forEach(function(idx) {
+        if (!seen[idx]) { seen[idx] = true; uniquePts.push(LOCATIONS[idx]); }
+      });
+      var from = uniquePts[0];
+      var to = uniquePts[uniquePts.length - 1];
+      var keyIndices = [2, 3, 4, 5, 7, 8, 9, 10, 12, 14, 15, 16];
+      var via = [];
+      for (var i = 0; i < keyIndices.length; i++) {
+        var idx = keyIndices[i];
+        for (var j = 0; j < uniquePts.length; j++) {
+          if (uniquePts[j].id === idx) { via.push(uniquePts[j]); break; }
+        }
+      }
+      var url = amapRoute(from.lng, from.lat, from.name, to.lng, to.lat, to.name, via);
+      window.open(url, '_blank');
+    }
   });
 }
 
@@ -682,6 +864,11 @@ function loadLeafletFallback() {
   leafletCss.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
   document.head.appendChild(leafletCss);
 
+  // Custom marker style
+  var customStyle = document.createElement('style');
+  customStyle.textContent = '.leaflet-day-marker { background:transparent!important; border:none!important; }';
+  document.head.appendChild(customStyle);
+
   var script = document.createElement('script');
   script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
   script.onload = function() {
@@ -698,10 +885,39 @@ function loadLeafletFallback() {
     L.polyline(outCoords, { color: '#e8833a', weight: 4, opacity: 0.8 }).addTo(map);
     L.polyline(retCoords, { color: '#3a7bd5', weight: 4, opacity: 0.8 }).addTo(map);
 
-    // Add simple circle markers
+    // Add markers with day labels
     LOCATIONS.forEach(function(loc, idx) {
-      L.circleMarker([loc.lat, loc.lng], { radius: 8, color: '#2d5a27', fillColor: '#fff', fillOpacity: 1, weight: 3 })
-        .bindPopup(loc.emoji + ' <b>' + loc.name + '</b><br>' + loc.desc).addTo(map);
+      var daysForLoc = LOC_DAYS[idx] || [];
+      var daysStr = daysForLoc.length > 0 ? daysForLoc.join('/') : '';
+      var isStart = loc.cls === 'start';
+      var isCity = loc.cls === 'city';
+      var markerColor = isStart ? '#e8833a' : (isCity ? '#4a7c59' : '#3a7bd5');
+      var radius = isStart ? 12 : 10;
+
+      // Use divIcon for custom HTML markers - always show D+N format
+      var labelText = isStart ? '🏠' : (daysForLoc.length > 0 ? daysForLoc[0] : String(idx + 1));
+
+      var icon = L.divIcon({
+        className: 'leaflet-day-marker',
+        html: '<div style="width:' + (radius*2+4) + 'px;height:' + (radius*2+4) + 'px;border-radius:50%;' +
+              'background:' + markerColor + ';color:#fff;font-size:' + (isStart ? '16px' : '11px') + ';' +
+              'font-weight:700;display:flex;align-items:center;justify-content:center;' +
+              'border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);' +
+              'line-height:1;text-align:center">' + labelText + '</div>',
+        iconSize: [(radius*2+4), (radius*2+4)],
+        iconAnchor: [(radius+2), (radius+2)]
+      });
+
+      var popupContent = '<div style="font-family:-apple-system,PingFang SC,sans-serif;min-width:140px">' +
+        '<b style="font-size:14px">' + loc.emoji + ' ' + loc.name + '</b>' +
+        (daysStr ? '<span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#e8833a;color:#fff;font-size:9px;font-weight:600">' + daysStr + '</span>' : '') +
+        '<br><span style="color:#666;font-size:11px">' + loc.desc + '</span><br>' +
+        '<a href="' + amapNavigate(loc.lng, loc.lat, loc.name) + '" target="_blank" style="display:inline-block;margin-top:4px;padding:2px 10px;' +
+        'border-radius:10px;background:#2d5a27;color:#fff;font-size:10px;text-decoration:none">🧭 导航到此</a>' +
+        '</div>';
+
+      L.marker([loc.lat, loc.lng], { icon: icon })
+        .bindPopup(popupContent).addTo(map);
     });
 
     map.fitBounds(LOCATIONS.map(function(l) { return [l.lat, l.lng]; }), { padding: [50, 50] });
@@ -739,6 +955,7 @@ function loadLeafletFallback() {
     };
 
     document.getElementById('loadingOverlay').style.display = 'none';
+    buildSummaryTable();
     buildDaySelector();
     buildCards();
     setupFullRouteBtn();
@@ -751,6 +968,7 @@ function loadLeafletFallback() {
 window.onAmapReady = function() {
   try {
     initAmap();
+    buildSummaryTable();
     buildDaySelector();
     buildCards();
     setupFullRouteBtn();
