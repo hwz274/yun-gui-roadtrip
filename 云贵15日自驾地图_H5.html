@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>云贵15日自驾 · 专属路线地图</title>
+<style>
+/* ===== Reset & Base ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  background:#faf8f3;color:#1a1a2e;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+
+/* ===== Hero ===== */
+.hero{
+  position:relative;padding:48px 24px 40px;text-align:center;
+  background:linear-gradient(170deg,#1a3a2a 0%,#2d5a27 30%,#3a7bd5 70%,#6bb5f0 100%);
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200"><path d="M0 120 Q150 60 300 100 Q450 140 600 80 Q750 20 900 90 Q1050 160 1200 100 L1200 200 L0 200Z" fill="rgba(255,255,255,.04)"/><path d="M0 150 Q200 100 400 140 Q600 180 800 120 Q1000 60 1200 130 L1200 200 L0 200Z" fill="rgba(255,255,255,.03)"/></svg>') bottom/100% auto no-repeat;
+  pointer-events:none;
+}
+.hero-badge{
+  display:inline-block;padding:4px 16px;border-radius:20px;
+  background:rgba(255,255,255,.15);backdrop-filter:blur(8px);
+  color:rgba(255,255,255,.9);font-size:13px;letter-spacing:2px;margin-bottom:16px;
+}
+.hero h1{
+  font-size:clamp(28px,5vw,42px);font-weight:800;color:#fff;
+  letter-spacing:1px;margin-bottom:8px;
+}
+.hero-sub{
+  font-size:15px;color:rgba(255,255,255,.7);margin-bottom:28px;
+}
+.hero-stats{
+  display:flex;justify-content:center;gap:32px;flex-wrap:wrap;
+}
+.hero-stat{text-align:center}
+.hero-stat-val{font-size:28px;font-weight:700;color:#fff}
+.hero-stat-label{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px}
+
+/* ===== Map Section ===== */
+.map-section{
+  position:relative;margin:-20px 16px 0;z-index:2;
+}
+.map-container{
+  width:100%;height:55vh;min-height:360px;border-radius:16px;
+  overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.12);
+  background:#e8e4db;
+}
+@media(max-width:768px){.map-container{height:40vh;min-height:280px}}
+#map{width:100%;height:100%}
+
+/* ===== Map Legend ===== */
+.map-legend{
+  position:absolute;bottom:12px;left:12px;z-index:10;
+  display:flex;gap:12px;padding:6px 12px;border-radius:8px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+  box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:11px;color:#6b7280;
+}
+.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.legend-dot.outbound{background:#e8833a}
+.legend-dot.return{background:#3a7bd5}
+
+/* ===== Day Selector ===== */
+.day-selector{
+  margin:20px 16px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;display:flex;gap:8px;padding-bottom:8px;
+}
+.day-selector::-webkit-scrollbar{display:none}
+.day-chip{
+  flex-shrink:0;padding:8px 16px;border-radius:20px;border:1.5px solid #e5e7eb;
+  background:#fff;font-size:13px;font-weight:600;color:#6b7280;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.day-chip:hover{border-color:#2d5a27;color:#2d5a27}
+.day-chip.active{background:#2d5a27;color:#fff;border-color:#2d5a27}
+.day-chip.rest-day{border-style:dashed}
+
+/* ===== Cards Grid ===== */
+.cards-section{
+  max-width:1200px;margin:0 auto;padding:24px 16px 100px;
+}
+.cards-section h2{
+  font-size:22px;font-weight:700;margin-bottom:20px;color:#1a1a2e;
+  position:relative;padding-left:16px;
+}
+.cards-section h2::before{
+  content:'';position:absolute;left:0;top:4px;bottom:4px;
+  width:4px;border-radius:2px;background:linear-gradient(180deg,#2d5a27,#3a7bd5);
+}
+.cards-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+}
+@media(max-width:1024px){.cards-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.cards-grid{grid-template-columns:1fr}}
+
+/* ===== Card ===== */
+.card{
+  background:#fff;border-radius:14px;overflow:hidden;
+  box-shadow:0 2px 16px rgba(0,0,0,.06);
+  transition:transform .25s,box-shadow .25s;cursor:pointer;
+  border:1px solid #f0ebe0;
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.1)}
+.card:active{transform:scale(.98)}
+.card.highlight{border-color:#e8833a;box-shadow:0 0 0 3px rgba(232,131,58,.2)}
+
+.card-visual{
+  height:140px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.card-visual .visual-emoji{font-size:56px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.15))}
+.card-visual.drive{background:linear-gradient(135deg,#e8f5e9 0%,#c8e6c9 50%,#a5d6a7 100%)}
+.card-visual.nature{background:linear-gradient(135deg,#e3f2fd 0%,#bbdefb 50%,#90caf9 100%)}
+.card-visual.mountain{background:linear-gradient(135deg,#f3e5f5 0%,#e1bee7 50%,#ce93d8 100%)}
+.card-visual.water{background:linear-gradient(135deg,#e0f7fa 0%,#b2ebf2 50%,#80deea 100%)}
+.card-visual.rest{background:linear-gradient(135deg,#fff8e1 0%,#ffecb3 50%,#ffe082 100%)}
+.card-visual.culture{background:linear-gradient(135deg,#fce4ec 0%,#f8bbd0 50%,#f48fb1 100%)}
+
+.card-day-badge{
+  position:absolute;top:10px;left:10px;
+  padding:3px 10px;border-radius:12px;background:rgba(0,0,0,.55);
+  color:#fff;font-size:11px;font-weight:700;letter-spacing:.5px;
+  backdrop-filter:blur(4px);
+}
+.card-day-badge.rest{background:rgba(0,0,0,.3)}
+
+.card-body{padding:16px}
+.card-title{font-size:16px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.card-title .arrow{color:#9ca3af;font-size:14px}
+.card-route{font-size:13px;color:#6b7280;margin-bottom:10px}
+.card-stats{display:flex;gap:16px;margin-bottom:12px;font-size:13px;color:#4b5563}
+.card-stat{display:flex;align-items:center;gap:4px}
+.card-stat-icon{font-size:15px}
+
+.card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.card-tag{padding:2px 8px;border-radius:10px;font-size:11px;background:#f3f4f6;color:#6b7280}
+.card-tag.highlight-tag{background:#e8f5e9;color:#2d5a27}
+
+.card-nav-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 16px;border-radius:20px;font-size:13px;font-weight:600;
+  background:#2d5a27;color:#fff;border:none;cursor:pointer;
+  transition:all .2s;
+}
+.card-nav-btn:hover{background:#1a3a2a;transform:translateY(-1px)}
+.card-nav-btn:active{transform:scale(.96)}
+.card-nav-btn .nav-icon{font-size:15px}
+.card.rest-card .card-nav-btn{background:#9ca3af}
+.card.rest-card .card-nav-btn:hover{background:#6b7280}
+
+/* ===== Footer ===== */
+.footer{
+  text-align:center;padding:32px 16px;color:#9ca3af;font-size:12px;
+  border-top:1px solid #f0ebe0;margin:0 16px;
+}
+.footer strong{color:#6b7280}
+
+/* ===== Floating Buttons ===== */
+.floating-route-btn{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:1000;
+  display:flex;align-items:center;gap:8px;
+  padding:14px 28px;border-radius:28px;
+  background:#e8833a;color:#fff;border:none;cursor:pointer;
+  font-size:15px;font-weight:700;letter-spacing:.5px;
+  box-shadow:0 6px 24px rgba(232,131,58,.4);
+  transition:all .25s;font-family:inherit;
+}
+.floating-route-btn:hover{transform:translateX(-50%) translateY(-2px);box-shadow:0 8px 30px rgba(232,131,58,.5)}
+.floating-route-btn:active{transform:translateX(-50%) scale(.96)}
+.floating-route-btn .btn-icon{font-size:18px}
+
+.share-btn{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:1000;
+  display:flex;align-items:center;gap:6px;
+  padding:10px 22px;border-radius:24px;
+  background:#fff;color:#2d5a27;border:2px solid #2d5a27;cursor:pointer;
+  font-size:13px;font-weight:600;
+  box-shadow:0 4px 16px rgba(0,0,0,.1);
+  transition:all .25s;font-family:inherit;
+}
+.share-btn:hover{background:#2d5a27;color:#fff;transform:translateX(-50%) translateY(-2px)}
+@media(max-width:640px){.share-btn{bottom:80px}}
+
+/* ===== Toast ===== */
+.toast{
+  position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:2000;
+  padding:10px 24px;border-radius:24px;background:#1a1a2e;color:#fff;
+  font-size:14px;box-shadow:0 4px 20px rgba(0,0,0,.2);
+  animation:toastIn .3s ease,toastOut .3s ease 1.7s forwards;
+  pointer-events:none;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0}}
+
+/* ===== Loading ===== */
+.loading-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:#e8e4db;z-index:5;border-radius:16px;
+}
+.loading-spinner{
+  width:40px;height:40px;border:3px solid #e5e7eb;
+  border-top-color:#2d5a27;border-radius:50%;animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Amap info window overrides */
+.amap-info-content{font-family:inherit!important;padding:4px!important}
+.amap-info-sharp{display:none}
+</style>
+</head>
+<body>
+
+<!-- ===== Hero ===== -->
+<header class="hero">
+  <div class="hero-badge">🚗 高德专属路线地图</div>
+  <h1>云贵 15 日自驾之旅</h1>
+  <p class="hero-sub">郑州出发 · 穿越云贵高原 · 不走回头路</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-val">5,775</div><div class="hero-stat-label">总里程 km</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">67.4</div><div class="hero-stat-label">驾驶时长 h</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">17</div><div class="hero-stat-label">途经地标</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">15</div><div class="hero-stat-label">行程天数</div></div>
+  </div>
+</header>
+
+<!-- ===== Map ===== -->
+<section class="map-section">
+  <div class="map-container">
+    <div id="map">
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+      </div>
+    </div>
+  </div>
+  <div class="map-legend">
+    <span><span class="legend-dot outbound"></span>去程</span>
+    <span><span class="legend-dot return"></span>返程</span>
+  </div>
+</section>
+
+<!-- ===== Day Selector ===== -->
+<nav class="day-selector" id="daySelector"></nav>
+
+<!-- ===== Cards ===== -->
+<section class="cards-section">
+  <h2>📋 逐日行程</h2>
+  <div class="cards-grid" id="cardsGrid"></div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+  <p>路线数据基于 <strong>高德地图驾车路径规划 API</strong> 实测生成 · 2026年6月</p>
+  <p style="margin-top:4px">坐标已实测验证 · 点击导航按钮可跳转高德地图 App 查看实时路况</p>
+</footer>
+
+<!-- ===== Floating Buttons ===== -->
+<button class="share-btn" id="shareBtn" title="分享此路线地图">
+  📤 分享路线
+</button>
+<button class="floating-route-btn" id="fullRouteBtn" title="在高德地图 App 中查看完整路线">
+  <span class="btn-icon">🗺️</span> 在 Amap 中查看完整路线
+</button>
+
+<!-- ===== Amap JS API v2.0 ===== -->
+<script>
+// Load Amap JS API dynamically
+window._AMapSecurityConfig = { securityJsCode: '' };
+
+(function() {
+  var script = document.createElement('script');
+  script.src = 'https://webapi.amap.com/v2/maps?v=2.0&key=a3a8ea6641a672b12a8a47e0b1bd187e&callback=onAmapReady';
+  script.async = true;
+  script.onerror = function() {
+    // Fallback: if Amap JS API fails, try loading Leaflet
+    console.warn('Amap JS API failed to load, falling back to Leaflet...');
+    showToast('Amap 加载失败，使用备用地图...');
+    loadLeafletFallback();
+  };
+  document.head.appendChild(script);
+})();
+</script>
+
+<script>
+// ===== DATA =====
+var LOCATIONS = [
+  { id: 0,  name: '郑州',       lng: 113.625351, lat: 34.746303, emoji: '🏙️', cls:'start',    desc: '起终点',            day: 'D1/D15' },
+  { id: 1,  name: '铜仁',       lng: 109.189528, lat: 27.731555, emoji: '🌉', cls:'city',     desc: '对称休整点',        day: 'D1/D14' },
+  { id: 2,  name: '昆明',       lng: 102.833669, lat: 24.881490, emoji: '🌸', cls:'city',     desc: '中转枢纽 · 菌子之都', day: 'D2-D4' },
+  { id: 3,  name: '石林',       lng: 103.325701, lat: 24.812964, emoji: '🪨', cls:'landmark', desc: '世界自然遗产 · 喀斯特奇观', day: 'D5' },
+  { id: 4,  name: '抚仙湖',     lng: 102.901402, lat: 24.603284, emoji: '💎', cls:'landmark', desc: '一类水质 · 透明度12米', day: 'D5' },
+  { id: 5,  name: '大理洱海',   lng: 100.266116, lat: 25.643582, emoji: '🏔️', cls:'landmark', desc: '苍山洱海 · 风花雪月', day: 'D6-D8' },
+  { id: 6,  name: '巍山古城',   lng: 100.306977, lat: 25.227065, emoji: '🍜', cls:'landmark', desc: '南诏古都 · 美食之都', day: 'D7' },
+  { id: 7,  name: '虎跳峡',     lng: 100.050531, lat: 27.189198, emoji: '⛰️', cls:'landmark', desc: '金沙江峡谷 · 最窄30米', day: 'D8' },
+  { id: 8,  name: '丽江',       lng: 100.225936, lat: 26.855165, emoji: '🏯', cls:'city',     desc: '最远点 · 束河古镇',  day: 'D8-D10' },
+  { id: 9,  name: '玉龙雪山',   lng: 100.179253, lat: 27.096143, emoji: '❄️', cls:'landmark', desc: '海拔4506m · 冰川公园', day: 'D9' },
+  { id: 10, name: '兴义万峰林', lng: 104.920219, lat: 25.000723, emoji: '🌄', cls:'landmark', desc: '国家地理最美峰林 · 5A', day: 'D11' },
+  { id: 11, name: '马岭河峡谷', lng: 104.992854, lat: 25.105025, emoji: '💦', cls:'landmark', desc: '地球最美丽的伤疤',    day: 'D12' },
+  { id: 12, name: '黄果树瀑布', lng: 105.682368, lat: 26.010005, emoji: '🌊', cls:'landmark', desc: '亚洲最大瀑布 · 丰水期', day: 'D12' },
+  { id: 13, name: '安顺',       lng: 105.947600, lat: 26.253103, emoji: '🍲', cls:'city',     desc: '美食之城 · 夺夺粉',   day: 'D12-D13' },
+  { id: 14, name: '织金洞',     lng: 105.888320, lat: 26.768294, emoji: '🕳️', cls:'landmark', desc: '溶洞之王 · 世界地质公园', day: 'D13' },
+  { id: 15, name: '贵阳',       lng: 106.628201, lat: 26.646694, emoji: '🌃', cls:'city',     desc: '不夜城 · 肠旺面',    day: 'D13-D14' },
+  { id: 16, name: '荔波小七孔', lng: 107.676982, lat: 25.417134, emoji: '💧', cls:'landmark', desc: '地球绿宝石 · 68级瀑布', day: 'D14' }
+];
+
+var ROUTE_SEQ = [0,1,2,3,4,5,6,5,7,8,9,8,2,10,11,12,13,14,15,16,1,0];
+
+var DAYS = [
+  { day:1,  title:'郑州 → 铜仁',       sub:'长途赶路',   pts:[0,1],        km:1102, time:'11.9h', type:'drive',   emoji:'🚗', visType:'drive',   tags:['G55二广高速','G56杭瑞高速','荆州长江大桥','隧道50+'], note:'实测比计划多52km' },
+  { day:2,  title:'铜仁 → 昆明',       sub:'长途赶路',   pts:[1,2],        km:839,  time:'9.6h',  type:'drive',   emoji:'🚗', visType:'drive',   tags:['贵州隧道群80+','北盘江大桥','清水河大桥'], note:'实测比计划多89km' },
+  { day:3,  title:'昆明休整',          sub:'翠湖 · 菌子',pts:[2],          km:0,    time:'-',     type:'rest',    emoji:'🍄', visType:'rest',    tags:['翠湖公园','野生菌火锅','过桥米线','篆新市场'], note:'6月菌子季第一波！' },
+  { day:4,  title:'昆明深度休闲',      sub:'斗南 · 西山',pts:[2],          km:0,    time:'-',     type:'rest',    emoji:'💐', visType:'water',   tags:['斗南花市','昆明西山','小锅米线','翠湖咖啡'], note:'东川红土地已删除' },
+  { day:5,  title:'石林 → 抚仙湖',     sub:'喀斯特 · 深湖',pts:[2,3,4],    km:152,  time:'2.4h',  type:'nature',  emoji:'🪨', visType:'nature',  tags:['石林风景区','抚仙湖樱花谷','铜锅鱼','太阳山日落'], note:'一类水质，透明度12米' },
+  { day:6,  title:'抚仙湖 → 大理',     sub:'一路向西',   pts:[4,5],        km:380,  time:'4.5h',  type:'drive',   emoji:'🏔️', visType:'mountain',tags:['楚雄菌子之乡','洱海日落','大理酸辣鱼','烤乳扇'], note:'可选停靠楚雄吃菌' },
+  { day:7,  title:'大理 ⇄ 巍山',       sub:'洱海 · 美食',pts:[5,6,5],     km:118,  time:'1.8h',  type:'nature',  emoji:'🚲', visType:'culture', tags:['洱海骑行','巍山耙肉饵丝','一根面','苍山索道'], note:'玩在大理，吃在巍山' },
+  { day:8,  title:'大理 → 虎跳峡 → 丽江',sub:'峡谷奇观', pts:[5,7,8],     km:295,  time:'3.8h',  type:'nature',  emoji:'⛰️', visType:'mountain',tags:['虎跳峡栈道','虎香公路','金沙江','丽江腊排骨'], note:'虎香公路2024新开通' },
+  { day:9,  title:'玉龙雪山 + 蓝月谷', sub:'雪山之巅',   pts:[8,9,8],     km:35,   time:'1.0h',  type:'nature',  emoji:'❄️', visType:'mountain',tags:['冰川公园4506m','蓝月谷','纳西烤鱼'], note:'提前7天晚上8点抢索道票！' },
+  { day:10, title:'丽江 → 昆明',       sub:'返程过渡',   pts:[8,2],        km:480,  time:'5.5h',  type:'drive',   emoji:'🚗', visType:'drive',   tags:['丽上高速','宾鹤高速','楚雄','菌子第二波'], note:'走新高速，非原路返回' },
+  { day:11, title:'昆明 → 兴义万峰林',sub:'喀斯特峰林',  pts:[2,10],       km:293,  time:'3.7h',  type:'nature',  emoji:'🌄', visType:'nature',  tags:['万峰林骑行','纳灰村稻田','兴义羊肉粉','鸡肉汤圆'], note:'电驴骑行纳灰村 ¥30/天' },
+  { day:12, title:'兴义 → 马岭河 → 黄果树 → 安顺', sub:'瀑布峡谷', pts:[10,11,12,13], km:249, time:'3.8h', type:'nature', emoji:'🌊', visType:'water', tags:['马岭河峡谷','黄果树大瀑布','水帘洞','安顺夺夺粉'], note:'实测比计划多64km！' },
+  { day:13, title:'安顺 → 织金洞 → 贵阳',sub:'溶洞奇观',pts:[13,14,15],  km:214,  time:'2.9h',  type:'nature',  emoji:'🕳️', visType:'nature',  tags:['织金洞','霸王盔','银雨树','贵阳肠旺面'], note:'洞内10-16°C，带外套！' },
+  { day:14, title:'贵阳 → 荔波 → 铜仁',sub:'地球绿宝石',pts:[15,16,1],   km:621,  time:'8.5h',  type:'nature',  emoji:'💧', visType:'water',   tags:['荔波小七孔','卧龙潭','68级瀑布','鸳鸯湖划船'], note:'东进东出全程下坡，超省力' },
+  { day:15, title:'铜仁 → 郑州',       sub:'归程',       pts:[1,0],        km:1106, time:'11.7h', type:'drive',   emoji:'🏠', visType:'drive',   tags:['G59呼北高速','张家界','宜都长江大桥','隧道60+'], note:'与D1路线不同！走张家界方向' }
+];
+
+// ===== Amap URI Helpers =====
+function amapNavigate(lng, lat, name) {
+  return 'https://uri.amap.com/navigation?to=' + lng + ',' + lat + ',' + encodeURIComponent(name) + '&mode=car&callnative=1';
+}
+function amapRoute(fromLng, fromLat, fromName, toLng, toLat, toName, viaPts) {
+  var url = 'https://uri.amap.com/route?from=' + fromLng + ',' + fromLat + ',' + encodeURIComponent(fromName) +
+            '&to=' + toLng + ',' + toLat + ',' + encodeURIComponent(toName) + '&mode=car&callnative=1';
+  if (viaPts && viaPts.length > 0) {
+    url += '&via=' + viaPts.map(function(p) { return p.lng + ',' + p.lat; }).join(';');
+  }
+  return url;
+}
+
+// ===== MAP LOGIC (Amap JS API v2.0) =====
+var map, highlightPolylines = [], allMarkers = [], infoWindow;
+
+function initAmap() {
+  map = new AMap.Map('map', {
+    center: [104.5, 27.5],
+    zoom: 7,
+    resizeEnable: true,
+    showBuildingBlock: true,
+    mapStyle: 'amap://styles/light'
+  });
+
+  // Hide loading
+  var loadingEl = document.getElementById('loadingOverlay');
+  if (loadingEl) loadingEl.style.display = 'none';
+
+  // Add controls
+  map.addControl(new AMap.Scale({ position: 'LB' }));
+  map.addControl(new AMap.ToolBar({ position: 'RT', liteStyle: true }));
+
+  // Info window (reusable)
+  infoWindow = new AMap.InfoWindow({ offset: new AMap.Pixel(0, -35) });
+
+  // Draw routes
+  drawRoutePolyline();
+
+  // Add markers
+  addMarkers();
+
+  // Fit bounds
+  fitMapToRoute();
+
+  // Click map to clear highlight
+  map.on('click', function() { clearHighlight(); });
+}
+
+function drawRoutePolyline() {
+  // Outbound: 0→11 (郑州→玉龙雪山→丽江)
+  var outboundPath = [];
+  for (var i = 0; i <= 11; i++) {
+    var loc = LOCATIONS[ROUTE_SEQ[i]];
+    outboundPath.push([loc.lng, loc.lat]);
+  }
+  new AMap.Polyline({
+    path: outboundPath,
+    strokeColor: '#e8833a',
+    strokeWeight: 5,
+    strokeOpacity: 0.85,
+    lineJoin: 'round',
+    lineCap: 'round',
+    zIndex: 10,
+    showDir: true  // show direction arrows
+  }).setMap(map);
+
+  // Return: 11→21 (丽江→昆明→...→郑州)
+  var returnPath = [];
+  for (var i = 11; i < ROUTE_SEQ.length; i++) {
+    var loc = LOCATIONS[ROUTE_SEQ[i]];
+    returnPath.push([loc.lng, loc.lat]);
+  }
+  new AMap.Polyline({
+    path: returnPath,
+    strokeColor: '#3a7bd5',
+    strokeWeight: 5,
+    strokeOpacity: 0.85,
+    lineJoin: 'round',
+    lineCap: 'round',
+    zIndex: 10,
+    showDir: true
+  }).setMap(map);
+}
+
+function addMarkers() {
+  var added = {};
+
+  LOCATIONS.forEach(function(loc, idx) {
+    if (added[idx]) return;
+    added[idx] = true;
+
+    // Determine marker style
+    var bgColor, size, label;
+    if (loc.cls === 'start') {
+      bgColor = '#e8833a';
+      size = 36;
+      label = '🏠';
+    } else if (loc.cls === 'city') {
+      bgColor = '#4a7c59';
+      size = 30;
+      label = String(idx + 1);
+    } else {
+      bgColor = '#3a7bd5';
+      size = 30;
+      label = String(idx + 1);
+    }
+
+    // Create custom marker using HTML
+    var markerContent = document.createElement('div');
+    markerContent.style.cssText =
+      'width:' + size + 'px;height:' + size + 'px;border-radius:50%;' +
+      'background:' + bgColor + ';color:#fff;font-size:' + (size === 36 ? '16px' : '12px') + ';' +
+      'font-weight:700;display:flex;align-items:center;justify-content:center;' +
+      'border:2px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.3);' +
+      'cursor:pointer;transition:transform .2s;';
+    markerContent.textContent = label;
+
+    // Mouse events for hover effect
+    markerContent.addEventListener('mouseenter', function() {
+      markerContent.style.transform = 'scale(1.15)';
+    });
+    markerContent.addEventListener('mouseleave', function() {
+      markerContent.style.transform = 'scale(1)';
+    });
+
+    var marker = new AMap.Marker({
+      position: [loc.lng, loc.lat],
+      content: markerContent,
+      offset: new AMap.Pixel(-size/2, -size/2),
+      zIndex: 100
+    });
+
+    // Popup content
+    var navUrl = amapNavigate(loc.lng, loc.lat, loc.name);
+    var popupHtml = '<div style="padding:8px 12px;min-width:160px;font-family:-apple-system,PingFang SC,sans-serif">' +
+      '<strong style="font-size:14px;color:#2d5a27">' + loc.emoji + ' ' + loc.name + '</strong><br>' +
+      '<span style="color:#6b7280;font-size:12px">' + loc.desc + '</span><br>' +
+      '<span style="color:#9ca3af;font-size:10px">📍 ' + loc.lng.toFixed(4) + ', ' + loc.lat.toFixed(4) + '</span><br>' +
+      '<a href="' + navUrl + '" target="_blank" style="display:inline-block;margin-top:6px;padding:4px 12px;' +
+      'border-radius:12px;background:#2d5a27;color:#fff;font-size:11px;text-decoration:none">🧭 导航到此</a>' +
+      '</div>';
+
+    marker.on('click', function(e) {
+      infoWindow.setContent(popupHtml);
+      infoWindow.open(map, marker.getPosition());
+    });
+
+    marker.setMap(map);
+    allMarkers.push({ marker: marker, locIdx: idx });
+  });
+}
+
+function fitMapToRoute() {
+  map.setFitView(null, false, [100, 80, 100, 80]);
+  // Calculate bounds manually from all locations
+  var lngs = LOCATIONS.map(function(l) { return l.lng; });
+  var lats = LOCATIONS.map(function(l) { return l.lat; });
+  var sw = [Math.min.apply(null, lngs), Math.min.apply(null, lats)];
+  var ne = [Math.max.apply(null, lngs), Math.max.apply(null, lats)];
+  map.setBounds(new AMap.Bounds(sw, ne), false, [80, 80, 80, 80]);
+}
+
+// ===== Day Highlight =====
+var activeDayIdx = -1;
+function highlightDay(dayIndex) {
+  if (activeDayIdx === dayIndex) { clearHighlight(); return; }
+  clearHighlight();
+  activeDayIdx = dayIndex;
+
+  var day = DAYS[dayIndex];
+  if (!day || day.pts.length < 2) return;
+
+  // Draw highlight polylines
+  for (var i = 0; i < day.pts.length - 1; i++) {
+    var from = LOCATIONS[day.pts[i]];
+    var to = LOCATIONS[day.pts[i + 1]];
+    var hl = new AMap.Polyline({
+      path: [[from.lng, from.lat], [to.lng, to.lat]],
+      strokeColor: '#ff2d55',
+      strokeWeight: 8,
+      strokeOpacity: 0.9,
+      lineJoin: 'round',
+      lineCap: 'round',
+      zIndex: 50
+    });
+    hl.setMap(map);
+    highlightPolylines.push(hl);
+  }
+
+  // Fit bounds to day points
+  var dayLngs = day.pts.map(function(i) { return LOCATIONS[i].lng; });
+  var dayLats = day.pts.map(function(i) { return LOCATIONS[i].lat; });
+  var sw = [Math.min.apply(null, dayLngs), Math.min.apply(null, dayLats)];
+  var ne = [Math.max.apply(null, dayLngs), Math.max.apply(null, dayLats)];
+  map.setBounds(new AMap.Bounds(sw, ne), false, [120, 120, 120, 120]);
+
+  // Highlight UI
+  document.querySelectorAll('.card').forEach(function(c, i) { c.classList.toggle('highlight', i === dayIndex); });
+  document.querySelectorAll('.day-chip').forEach(function(c, i) { c.classList.toggle('active', i === dayIndex); });
+
+  var card = document.getElementById('card-' + dayIndex);
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function clearHighlight() {
+  highlightPolylines.forEach(function(hl) { hl.setMap(null); });
+  highlightPolylines = [];
+  document.querySelectorAll('.card').forEach(function(c) { c.classList.remove('highlight'); });
+  document.querySelectorAll('.day-chip').forEach(function(c) { c.classList.remove('active'); });
+  activeDayIdx = -1;
+}
+
+// ===== Build UI =====
+function buildDaySelector() {
+  var container = document.getElementById('daySelector');
+  DAYS.forEach(function(day, i) {
+    var chip = document.createElement('div');
+    chip.className = 'day-chip' + (day.type === 'rest' ? ' rest-day' : '');
+    chip.textContent = 'D' + day.day;
+    chip.title = day.title;
+    chip.addEventListener('click', function() { highlightDay(i); });
+    container.appendChild(chip);
+  });
+}
+
+function buildCards() {
+  var grid = document.getElementById('cardsGrid');
+  DAYS.forEach(function(day, i) {
+    var card = document.createElement('div');
+    card.className = 'card' + (day.type === 'rest' ? ' rest-card' : '');
+    card.id = 'card-' + i;
+
+    var fromLoc = LOCATIONS[day.pts[0]];
+    var toLoc = LOCATIONS[day.pts[day.pts.length - 1]];
+
+    var tagsHTML = day.tags
+      ? day.tags.map(function(t) {
+          return '<span class="card-tag' + (day.type === 'nature' ? ' highlight-tag' : '') + '">' + t + '</span>';
+        }).join('')
+      : '';
+
+    var statsHTML = day.type === 'rest'
+      ? '<div class="card-stats"><span class="card-stat"><span class="card-stat-icon">🛌</span> 休整日</span></div>'
+      : '<div class="card-stats"><span class="card-stat"><span class="card-stat-icon">📏</span> ' + day.km + 'km</span>' +
+        '<span class="card-stat"><span class="card-stat-icon">⏱️</span> ' + day.time + '</span></div>';
+
+    var navHTML = '';
+    if (day.type !== 'rest' && day.pts.length >= 2) {
+      var navUrl = amapRoute(
+        fromLoc.lng, fromLoc.lat, fromLoc.name,
+        toLoc.lng, toLoc.lat, toLoc.name,
+        day.pts.length > 2 ? day.pts.slice(1, -1).map(function(pi) { return LOCATIONS[pi]; }) : null
+      );
+      navHTML = '<a href="' + navUrl + '" target="_blank" class="card-nav-btn" onclick="event.stopPropagation()">' +
+                '<span class="nav-icon">🧭</span> Amap 导航</a>';
+    } else if (day.type === 'rest') {
+      navHTML = '<a href="' + amapNavigate(LOCATIONS[day.pts[0]].lng, LOCATIONS[day.pts[0]].lat, LOCATIONS[day.pts[0]].name) +
+                '" target="_blank" class="card-nav-btn" style="background:#9ca3af" onclick="event.stopPropagation()">' +
+                '<span class="nav-icon">📍</span> 查看位置</a>';
+    }
+
+    var noteHTML = day.note
+      ? '<div style="font-size:12px;color:#e8833a;margin-top:8px;font-style:italic">💡 ' + day.note + '</div>'
+      : '';
+
+    card.innerHTML =
+      '<div class="card-visual ' + day.visType + '"><span class="visual-emoji">' + day.emoji + '</span></div>' +
+      '<div class="card-day-badge' + (day.type === 'rest' ? ' rest' : '') + '">D' + day.day + (day.type === 'rest' ? ' · 休整' : '') + '</div>' +
+      '<div class="card-body">' +
+        '<div class="card-title">' + day.title + (day.type !== 'rest' ? '<span class="arrow">→</span>' : '') + '</div>' +
+        '<div class="card-route">' + day.sub + '</div>' +
+        statsHTML +
+        '<div class="card-tags">' + tagsHTML + '</div>' +
+        navHTML +
+        noteHTML +
+      '</div>';
+
+    card.addEventListener('click', function() { highlightDay(i); });
+    grid.appendChild(card);
+  });
+}
+
+// ===== Full Route Button =====
+function setupFullRouteBtn() {
+  document.getElementById('fullRouteBtn').addEventListener('click', function() {
+    // Gather unique waypoints
+    var uniquePts = [];
+    var seen = {};
+    ROUTE_SEQ.forEach(function(idx) {
+      if (!seen[idx]) { seen[idx] = true; uniquePts.push(LOCATIONS[idx]); }
+    });
+
+    var from = uniquePts[0];
+    var to = uniquePts[uniquePts.length - 1];
+    // Select key waypoints (max ~15 for URI limits)
+    var keyIndices = [2, 3, 4, 5, 7, 8, 9, 10, 12, 14, 15, 16];
+    var via = [];
+    for (var i = 0; i < keyIndices.length; i++) {
+      var idx = keyIndices[i];
+      for (var j = 0; j < uniquePts.length; j++) {
+        if (uniquePts[j].id === idx) { via.push(uniquePts[j]); break; }
+      }
+    }
+    var url = amapRoute(from.lng, from.lat, from.name, to.lng, to.lat, to.name, via);
+
+    showToast('正在跳转高德地图 App...');
+    setTimeout(function() { window.open(url, '_blank'); }, 300);
+  });
+}
+
+// ===== Share Button =====
+function setupShareBtn() {
+  document.getElementById('shareBtn').addEventListener('click', function() {
+    var url = window.location.href;
+    if (navigator.share) {
+      navigator.share({
+        title: '云贵15日自驾路线地图',
+        text: '云贵15日自驾之旅 - 高德实测路线地图，总里程5775km，17个途经地标',
+        url: url
+      }).catch(function() {});
+    } else {
+      // Fallback: copy link
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(function() {
+          showToast('✅ 链接已复制，请粘贴分享');
+        });
+      } else {
+        showToast('📋 分享链接: ' + url);
+      }
+    }
+  });
+}
+
+// ===== Toast =====
+function showToast(msg) {
+  var existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  var toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(function() { toast.remove(); }, 2000);
+}
+
+// ===== Fallback: Leaflet if Amap fails =====
+function loadLeafletFallback() {
+  var leafletCss = document.createElement('link');
+  leafletCss.rel = 'stylesheet';
+  leafletCss.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  document.head.appendChild(leafletCss);
+
+  var script = document.createElement('script');
+  script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  script.onload = function() {
+    // Simple fallback using Leaflet + Amap CDN tiles
+    map = L.map('map', { center: [27.5, 104.5], zoom: 7, zoomControl: true, attributionControl: false });
+    L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+      subdomains: '1234', maxZoom: 18, attribution: '© 高德地图'
+    }).addTo(map);
+
+    // Draw routes
+    var outCoords = [], retCoords = [];
+    for (var i = 0; i <= 11; i++) { var l = LOCATIONS[ROUTE_SEQ[i]]; outCoords.push([l.lat, l.lng]); }
+    for (var i = 11; i < ROUTE_SEQ.length; i++) { var l = LOCATIONS[ROUTE_SEQ[i]]; retCoords.push([l.lat, l.lng]); }
+    L.polyline(outCoords, { color: '#e8833a', weight: 4, opacity: 0.8 }).addTo(map);
+    L.polyline(retCoords, { color: '#3a7bd5', weight: 4, opacity: 0.8 }).addTo(map);
+
+    // Add simple circle markers
+    LOCATIONS.forEach(function(loc, idx) {
+      L.circleMarker([loc.lat, loc.lng], { radius: 8, color: '#2d5a27', fillColor: '#fff', fillOpacity: 1, weight: 3 })
+        .bindPopup(loc.emoji + ' <b>' + loc.name + '</b><br>' + loc.desc).addTo(map);
+    });
+
+    map.fitBounds(LOCATIONS.map(function(l) { return [l.lat, l.lng]; }), { padding: [50, 50] });
+    map.on('click', function() { clearHighlight(); });
+
+    // Override highlightDay to use Leaflet (simple version)
+    var origHighlightDay = highlightDay;
+    highlightDay = function(idx) {
+      clearHighlight();
+      activeDayIdx = idx;
+      var day = DAYS[idx];
+      if (!day || day.pts.length < 2) return;
+      var pts = [];
+      for (var i = 0; i < day.pts.length - 1; i++) {
+        pts.push([LOCATIONS[day.pts[i]].lat, LOCATIONS[day.pts[i]].lng]);
+        pts.push([LOCATIONS[day.pts[i+1]].lat, LOCATIONS[day.pts[i+1]].lng]);
+      }
+      highlightPolylines = [L.polyline(pts, { color: '#ff2d55', weight: 6, opacity: 0.9 }).addTo(map)];
+      var dayPts = day.pts.map(function(i) { return [LOCATIONS[i].lat, LOCATIONS[i].lng]; });
+      map.fitBounds(dayPts, { padding: [80, 80], maxZoom: 10 });
+      document.querySelectorAll('.card').forEach(function(c, i) { c.classList.toggle('highlight', i === idx); });
+      document.querySelectorAll('.day-chip').forEach(function(c, i) { c.classList.toggle('active', i === idx); });
+      var card = document.getElementById('card-' + idx);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    var origClearHighlight = clearHighlight;
+    clearHighlight = function() {
+      if (highlightPolylines.length && highlightPolylines[0].remove) {
+        highlightPolylines.forEach(function(hl) { if (hl.remove) hl.remove(); });
+      }
+      highlightPolylines = [];
+      document.querySelectorAll('.card').forEach(function(c) { c.classList.remove('highlight'); });
+      document.querySelectorAll('.day-chip').forEach(function(c) { c.classList.remove('active'); });
+      activeDayIdx = -1;
+    };
+
+    document.getElementById('loadingOverlay').style.display = 'none';
+    buildDaySelector();
+    buildCards();
+    setupFullRouteBtn();
+    setupShareBtn();
+  };
+  document.head.appendChild(script);
+}
+
+// ===== Amap Ready Callback =====
+window.onAmapReady = function() {
+  try {
+    initAmap();
+    buildDaySelector();
+    buildCards();
+    setupFullRouteBtn();
+    setupShareBtn();
+    console.log('✅ Amap JS API 加载成功 - 专属路线地图已就绪');
+  } catch (e) {
+    console.error('Amap init error:', e);
+    showToast('Amap 初始化失败，切换到备用地图...');
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    loadLeafletFallback();
+  }
+};
+</script>
+
+</body>
+</html>
